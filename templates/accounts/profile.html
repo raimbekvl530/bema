@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 4rem; color: #6c757d;"></i>
+                    </div>
+                    <h4>{{ user.username }}</h4>
+                    <p class="text-muted">{{ user.email }}</p>
+                    
+                    {% if user.is_staff %}
+                    <span class="badge bg-success mb-3">Администратор</span>
+                    {% else %}
+                    <span class="badge bg-primary mb-3">Клиент</span>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <p><small>Зарегистрирован: {{ user.date_joined|date:"d.m.Y" }}</small></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Быстрые ссылки для админа -->
+            {% if user.is_staff %}
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-speedometer2"></i> Управление</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{% url 'booking_dashboard' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-calendar-check"></i> Панель бронирований
+                        </a>
+                        <a href="/admin/rooms/booking/" class="list-group-item list-group-item-action">
+                            <i class="bi bi-list-check"></i> Все бронирования
+                        </a>
+                        <a href="/admin/rooms/room/" class="list-group-item list-group-item-action">
+                            <i class="bi bi-house-door"></i> Управление номерами
+                        </a>
+                        <a href="/admin/rooms/review/" class="list-group-item list-group-item-action">
+                            <i class="bi bi-chat-left-text"></i> Модерация отзывов
+                        </a>
+                        <a href="/admin/" class="list-group-item list-group-item-action">
+                            <i class="bi bi-gear"></i> Полная админ-панель
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Информация
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if user.is_staff %}
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-shield-check"></i> Права администратора</h6>
+                        <p>У вас есть доступ ко всем функциям управления системой:</p>
+                        <ul>
+                            <li>Подтверждение и отмена бронирований</li>
+                            <li>Управление номерами и типами номеров</li>
+                            <li>Модерация отзывов</li>
+                            <li>Просмотр статистики</li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-person-check"></i> Права клиента</h6>
+                        <p>Вы можете:</p>
+                        <ul>
+                            <li>Бронировать номера</li>
+                            <li>Просматривать свои бронирования</li>
+                            <li>Оставлять отзывы о проживании</li>
+                            <li>Редактировать свой профиль</li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <h5 class="mt-4">Моя активность</h5>
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h2>{{ user_booking_count }}</h2>
+                                    <p class="text-muted">Бронирований</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h2>{{ user_review_count }}</h2>
+                                    <p class="text-muted">Отзывов</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h2>{{ confirmed_bookings }}</h2>
+                                    <p class="text-muted">Подтверждено</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Главная - Туристическая база{% endblock %}
+
+{% block content %}
+<!-- Уведомление для администратора -->
+{% if user.is_staff %}
+<div class="container mb-4">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-shield-check fs-3 me-3"></i>
+            <div>
+                <h5 class="alert-heading mb-1">Добро пожаловать, администратор!</h5>
+                <p class="mb-0">У вас есть доступ к панели управления бронированиями.</p>
+            </div>
+        </div>
+        <div class="mt-3">
+            <a href="{% url 'booking_dashboard' %}" class="btn btn-success me-2">
+                <i class="bi bi-speedometer2"></i> Перейти в панель управления
+            </a>
+            <a href="/admin/" class="btn btn-outline-success">
+                <i class="bi bi-gear"></i> Админ-панель Django
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Герой-секция -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">Туристическая база "Лесная Гавань"</h1>
+        <p class="lead mb-4">Отдых в гармонии с природой среди лесов и озёр Карелии</p>
+        <a href="{% url 'room_list' %}" class="btn btn-primary btn-lg">Забронировать номер</a>
+    </div>
+</div>
+
+<!-- Поиск номеров -->
+<div class="container mb-5">
+    <div class="card shadow">
+        <div class="card-body">
+            <h3 class="card-title text-center mb-4">Найти свободный номер</h3>
+            <form method="get" action="{% url 'room_list' %}">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="check_in" class="form-label">Дата заезда</label>
+                        <input type="date" class="form-control" id="check_in" name="check_in" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="check_out" class="form-label">Дата выезда</label>
+                        <input type="date" class="form-control" id="check_out" name="check_out" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="guests" class="form-label">Гости</label>
+                        <select class="form-select" id="guests" name="guests">
+                            <option value="1">1 гость</option>
+                            <option value="2" selected>2 гостя</option>
+                            <option value="3">3 гостя</option>
+                            <option value="4">4 гостя</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="room_type" class="form-label">Тип номера</label>
+                        <select class="form-select" id="room_type" name="room_type">
+                            <option value="">Все типы</option>
+                            <option value="economy">Эконом</option>
+                            <option value="standard">Стандарт</option>
+                            <option value="luxury">Люкс</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Найти</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- О нас -->
+<div class="container mb-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h2>О нашей базе отдыха</h2>
+            <p>Туристическая база "Лесная Гавань" расположена в живописном месте Карелии, среди хвойных лесов и чистых озёр. Мы предлагаем комфортабельные номера для отдыха на любой вкус и бюджет.</p>
+            <p>На территории базы:</p>
+            <ul>
+                <li>Бесплатный Wi-Fi на всей территории</li>
+                <li>Ресторан с местной кухней</li>
+                <li>Баня на дровах</li>
+                <li>Прокат лодок и велосипедов</li>
+                <li>Детская площадка</li>
+                <li>Охраняемая парковка</li>
+            </ul>
+            <a href="{% url 'about' %}" class="btn btn-outline-primary">Узнать больше</a>
+        </div>
+        <div class="col-md-6">
+            <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                 class="img-fluid rounded shadow" 
+                 alt="Туристическая база">
+        </div>
+    </div>
+</div>
+
+<!-- Популярные номера -->
+<div class="container mb-5">
+    <h2 class="text-center mb-4">Популярные номера</h2>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card room-card">
+                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                     class="card-img-top" 
+                     alt="Эконом номер">
+                <div class="card-body">
+                    <h5 class="card-title">Эконом</h5>
+                    <p class="card-text">Уютный номер для 2 человек. Все необходимое для комфортного отдыха.</p>
+                    <p class="h5 text-primary">от 1500 руб./ночь</p>
+                    <a href="{% url 'room_list' %}" class="btn btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card room-card">
+                <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                     class="card-img-top" 
+                     alt="Стандарт номер">
+                <div class="card-body">
+                    <h5 class="card-title">Стандарт</h5>
+                    <p class="card-text">Просторный номер с видом на лес. Вмещает до 4 человек.</p>
+                    <p class="h5 text-primary">от 2500 руб./ночь</p>
+                    <a href="{% url 'room_list' %}" class="btn btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card room-card">
+                <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" 
+                     class="card-img-top" 
+                     alt="Люкс номер">
+                <div class="card-body">
+                    <h5 class="card-title">Люкс</h5>
+                    <p class="card-text">Просторный номер с камином и гидромассажной ванной.</p>
+                    <p class="h5 text-primary">от 4500 руб./ночь</p>
+                    <a href="{% url 'room_list' %}" class="btn btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Отзывы -->
+<div class="container mb-5">
+    <h2 class="text-center mb-4">Отзывы наших гостей</h2>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <i class="bi bi-person-circle fs-1 text-muted"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title">Анна Петрова</h5>
+                            <div class="text-warning">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="card-text">"Отличное место для отдыха с семьёй! Чистые номера, вкусная еда в ресторане. Обязательно вернёмся!"</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <i class="bi bi-person-circle fs-1 text-muted"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title">Иван Сидоров</h5>
+                            <div class="text-warning">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-half"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="card-text">"Отдыхали с друзьями. Очень понравилась баня и возможность взять лодку напрокат. Персонал внимательный."</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <i class="bi bi-person-circle fs-1 text-muted"></i>
+                        </div>
+                        <div>
+                            <h5 class="card-title">Мария Козлова</h5>
+                            <div class="text-warning">
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star-fill"></i>
+                                <i class="bi bi-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="card-text">"Спасибо за чудесный отдых! Особенно понравились пешие прогулки по лесу и тишина по вечерам."</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const checkInField = document.getElementById('check_in');
+        const checkOutField = document.getElementById('check_out');
+        
+        checkInField.min = today;
+        checkOutField.min = today;
+        
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        checkInField.value = tomorrow.toISOString().split('T')[0];
+        
+        const checkInDate = new Date(checkInField.value);
+        checkInDate.setDate(checkInDate.getDate() + 3);
+        checkOutField.value = checkInDate.toISOString().split('T')[0];
+        
+        checkInField.addEventListener('change', function() {
+            checkOutField.min = this.value;
+            if (checkOutField.value < this.value) {
+                const nextDay = new Date(this.value);
+                nextDay.setDate(nextDay.getDate() + 1);
+                checkOutField.value = nextDay.toISOString().split('T')[0];
+            }
+        });
+    });
+</script>
+{% endblock %}

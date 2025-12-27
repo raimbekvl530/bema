@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Номер {{ room.room_number }} - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'room_list' %}">Номера</a></li>
+            <li class="breadcrumb-item active">{{ room.room_type.name }}</li>
+        </ol>
+    </nav>
+    
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <img src="{{ room.room_type.image.url }}" class="card-img-top" alt="{{ room.room_type.name }}" style="height: 400px; object-fit: cover;">
+                <div class="card-body">
+                    <h1 class="card-title">Номер {{ room.room_number }}</h1>
+                    <h3 class="text-primary">{{ room.room_type.price_per_night }} руб./ночь</h3>
+                    
+                    <div class="mt-4">
+                        <h5>Описание</h5>
+                        <p>{{ room.room_type.description }}</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Удобства</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    {% if room.room_type.has_wifi %}
+                                    <li><i class="bi bi-wifi text-success"></i> Бесплатный Wi-Fi</li>
+                                    {% endif %}
+                                    {% if room.room_type.has_tv %}
+                                    <li><i class="bi bi-tv text-success"></i> Телевизор</li>
+                                    {% endif %}
+                                    {% if room.room_type.has_shower %}
+                                    <li><i class="bi bi-droplet text-success"></i> Душ</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-people text-success"></i> Вместимость: {{ room.room_type.capacity }} человек</li>
+                                    <li><i class="bi bi-building text-success"></i> Этаж: {{ room.floor }}</li>
+                                    {% if room.room_type.has_breakfast %}
+                                    <li><i class="bi bi-cup-hot text-success"></i> Завтрак включен</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h5>Отзывы</h5>
+                        {% with reviews=room.room_type.review_set.all|slice:":3" %}
+                            {% if reviews %}
+                                {% for review in reviews %}
+                                <div class="card mb-2">
+                                    <div class="card-body py-2">
+                                        <div class="d-flex justify-content-between">
+                                            <strong>{{ review.user.username }}</strong>
+                                            <div class="text-warning">
+                                                {% for i in "12345"|make_list %}
+                                                    {% if forloop.counter <= review.rating %}
+                                                        <i class="bi bi-star-fill"></i>
+                                                    {% else %}
+                                                        <i class="bi bi-star"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <p class="mb-0 small">{{ review.comment|truncatechars:100 }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                <a href="{% url 'room_reviews' room.room_type.id %}" class="btn btn-outline-secondary btn-sm">
+                                    Все отзывы ({{ room.room_type.review_set.count }})
+                                </a>
+                            {% else %}
+                                <p class="text-muted">Пока нет отзывов об этом номере.</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow sticky-top" style="top: 80px;">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Забронировать номер</h4>
+                    
+                    <form method="get" action="{% url 'book_room' room.id %}">
+                        <div class="mb-3">
+                            <label for="check_in" class="form-label">Дата заезда</label>
+                            <input type="date" class="form-control" id="check_in" name="check_in" value="{{ check_in }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="check_out" class="form-label">Дата выезда</label>
+                            <input type="date" class="form-control" id="check_out" name="check_out" value="{{ check_out }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="guests" class="form-label">Количество гостей</label>
+                            <select class="form-select" id="guests" name="guests">
+                                {% for i in "123456"|make_list %}
+                                    {% if i|add:"0" <= room.room_type.capacity %}
+                                    <option value="{{ i }}" {% if guests == i %}selected{% endif %}>{{ i }} гостей</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        {% if check_in and check_out %}
+                            {% if is_available %}
+                                <div class="alert alert-success">
+                                    <i class="bi bi-check-circle"></i> Номер доступен
+                                    <div class="mt-2">
+                                        <strong>Итого: {{ total_price }} руб.</strong>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-danger">
+                                    <i class="bi bi-x-circle"></i> Номер занят
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <div class="d-grid gap-2">
+                            {% if is_available and check_in and check_out %}
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-calendar-check"></i> Перейти к бронированию
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-search"></i> Проверить доступность
+                                </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const checkInField = document.getElementById('check_in');
+        const checkOutField = document.getElementById('check_out');
+        
+        if (checkInField) {
+            checkInField.min = today;
+            if (!checkInField.value) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                checkInField.value = tomorrow.toISOString().split('T')[0];
+            }
+        }
+        
+        if (checkOutField) {
+            checkOutField.min = today;
+            if (!checkOutField.value && checkInField && checkInField.value) {
+                const checkInDate = new Date(checkInField.value);
+                checkInDate.setDate(checkInDate.getDate() + 3);
+                checkOutField.value = checkInDate.toISOString().split('T')[0];
+            }
+        }
+        
+        if (checkInField && checkOutField) {
+            checkInField.addEventListener('change', function() {
+                checkOutField.min = this.value;
+                if (checkOutField.value < this.value) {
+                    const nextDay = new Date(this.value);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    checkOutField.value = nextDay.toISOString().split('T')[0];
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

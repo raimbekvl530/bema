@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавить отзыв - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-chat-left-text"></i> Добавить отзыв</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>Бронирование #{{ booking.id }}</h5>
+                        <p><strong>Номер:</strong> {{ booking.room.room_number }} ({{ booking.room_type.name }})</p>
+                        <p><strong>Даты проживания:</strong> {{ booking.check_in_date }} - {{ booking.check_out_date }}</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="id_rating" class="form-label">Оценка</label>
+                            {{ form.rating }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_comment" class="form-label">Комментарий</label>
+                            {{ form.comment }}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-send"></i> Отправить отзыв
+                            </button>
+                            <a href="{% url 'my_bookings' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Назад к бронированиям
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

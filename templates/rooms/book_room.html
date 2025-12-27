@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Подтверждение бронирования - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'index' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'room_list' %}">Номера</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'room_detail' room.id %}">Номер {{ room.room_number }}</a></li>
+            <li class="breadcrumb-item active">Бронирование</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-calendar-check"></i> Подтверждение бронирования</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5>Информация о номере</h5>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6>Номер {{ room.room_number }}</h6>
+                                        <p class="mb-1"><strong>Тип:</strong> {{ room.room_type.name }}</p>
+                                        <p class="mb-1"><strong>Этаж:</strong> {{ room.floor }}</p>
+                                        <p class="mb-1"><strong>Вместимость:</strong> {{ room.room_type.capacity }} чел.</p>
+                                        <p class="mb-0"><strong>Цена за ночь:</strong> {{ room.room_type.price_per_night }} руб.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Даты проживания</h5>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <p class="mb-1"><strong>Заезд:</strong> {{ check_in }}</p>
+                                        <p class="mb-1"><strong>Выезд:</strong> {{ check_out }}</p>
+                                        <p class="mb-0"><strong>Ночей:</strong> {{ nights }} ночей</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h5>Дополнительные услуги</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="breakfast" id="breakfast" value="1">
+                                    <label class="form-check-label" for="breakfast">
+                                        Завтрак (+500 руб./чел.)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="transfer" id="transfer" value="1">
+                                    <label class="form-check-label" for="transfer">
+                                        Трансфер (+1000 руб.)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h5>Особые пожелания</h5>
+                        <div class="mb-4">
+                            <textarea class="form-control" name="special_requests" rows="3" placeholder="Укажите дополнительные пожелания"></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Подтвердить бронирование
+                            </button>
+                            <a href="{% url 'room_detail' room.id %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Назад
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Стоимость</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <td>Номер "{{ room.room_type.name }}"</td>
+                            <td class="text-end">{{ base_price }} руб.</td>
+                        </tr>
+                        <tr>
+                            <td>Доп. услуги:</td>
+                            <td class="text-end">0 руб.</td>
+                        </tr>
+                        <tr class="table-active">
+                            <th>Итого:</th>
+                            <th class="text-end">{{ base_price }} руб.</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="bi bi-person-circle"></i> Ваши данные</h6>
+                    <p class="mb-1"><strong>Имя:</strong> {{ user.username }}</p>
+                    <p class="mb-0"><strong>Email:</strong> {{ user.email }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

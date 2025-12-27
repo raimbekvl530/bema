@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Номера - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow mb-5">
+        <div class="card-body">
+            <h3 class="card-title text-center mb-4">Найти свободный номер</h3>
+            <form method="get" action="{% url 'room_list' %}">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="check_in" class="form-label">Дата заезда</label>
+                        <input type="date" class="form-control" id="check_in" name="check_in" value="{{ check_in }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="check_out" class="form-label">Дата выезда</label>
+                        <input type="date" class="form-control" id="check_out" name="check_out" value="{{ check_out }}" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="guests" class="form-label">Гости</label>
+                        <select class="form-select" id="guests" name="guests">
+                            {% for i in "123456"|make_list %}
+                                <option value="{{ i }}" {% if guests == i %}selected{% endif %}>{{ i }} {% if i == "1" %}гость{% else %}гостя{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Найти номера</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h2 class="mb-4">Типы номеров</h2>
+    
+    <div class="row">
+        {% for room_type in room_types %}
+        <div class="col-md-4 mb-4">
+            <div class="card room-card h-100">
+                <img src="{{ room_type.image.url }}" class="card-img-top" alt="{{ room_type.name }}" style="height: 200px; object-fit: cover;">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ room_type.name }}</h5>
+                    <p class="card-text">{{ room_type.description|truncatechars:100 }}</p>
+                    
+                    <div class="mt-auto">
+                        <div class="mb-3">
+                            <span class="badge bg-primary">Вместимость: {{ room_type.capacity }} чел.</span>
+                            <span class="badge bg-success ms-2">{{ room_type.price_per_night }} руб./ночь</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Удобства:</small>
+                            <div>
+                                {% if room_type.has_wifi %}<span class="badge bg-light text-dark me-1">Wi-Fi</span>{% endif %}
+                                {% if room_type.has_tv %}<span class="badge bg-light text-dark me-1">ТВ</span>{% endif %}
+                                {% if room_type.has_shower %}<span class="badge bg-light text-dark me-1">Душ</span>{% endif %}
+                                {% if room_type.has_breakfast %}<span class="badge bg-light text-dark me-1">Завтрак</span>{% endif %}
+                            </div>
+                        </div>
+                        
+                        <a href="{% url 'room_list' %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn btn-primary w-100">
+                            Посмотреть номера
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if check_in and check_out %}
+        <h3 class="mb-4">Доступные номера</h3>
+        
+        {% if rooms %}
+            <div class="row">
+                {% for room in rooms %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">Номер {{ room.room_number }}</h5>
+                                    <p class="text-muted">{{ room.room_type.name }} • {{ room.floor }} этаж</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="h5 text-primary">{{ room.room_type.price_per_night }} руб./ночь</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p><strong>Вместимость:</strong> {{ room.room_type.capacity }} чел.</p>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{% url 'room_detail' room.id %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn btn-outline-primary">
+                                    Подробнее
+                                </a>
+                                <a href="{% url 'book_room' room.id %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn btn-success">
+                                    Забронировать
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                <h5>Нет доступных номеров</h5>
+                <p>Попробуйте изменить даты или выберите другие параметры поиска.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const checkInField = document.getElementById('check_in');
+        const checkOutField = document.getElementById('check_out');
+        
+        if (checkInField) {
+            checkInField.min = today;
+            if (!checkInField.value) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                checkInField.value = tomorrow.toISOString().split('T')[0];
+            }
+        }
+        
+        if (checkOutField) {
+            checkOutField.min = today;
+            if (!checkOutField.value && checkInField && checkInField.value) {
+                const checkInDate = new Date(checkInField.value);
+                checkInDate.setDate(checkInDate.getDate() + 3);
+                checkOutField.value = checkInDate.toISOString().split('T')[0];
+            }
+        }
+        
+        if (checkInField && checkOutField) {
+            checkInField.addEventListener('change', function() {
+                checkOutField.min = this.value;
+                if (checkOutField.value < this.value) {
+                    const nextDay = new Date(this.value);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    checkOutField.value = nextDay.toISOString().split('T')[0];
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

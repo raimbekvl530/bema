@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Контакты - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Контакты</h1>
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Контактная информация</h4>
+                    <p><strong><i class="bi bi-geo-alt"></i> Адрес:</strong><br>
+                    Карелия, г. Сортавала, ул. Лесная, 15</p>
+                    
+                    <p><strong><i class="bi bi-telephone"></i> Телефон:</strong><br>
+                    +7 (999) 123-45-67</p>
+                    
+                    <p><strong><i class="bi bi-envelope"></i> Email:</strong><br>
+                    info@lesnaya-gavan.ru</p>
+                    
+                    <p><strong><i class="bi bi-clock"></i> Режим работы:</strong><br>
+                    Круглосуточно, 7 дней в неделю</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Как добраться</h4>
+                    <p><strong>На автомобиле:</strong><br>
+                    Из Санкт-Петербурга по трассе А-121 до Сортавалы, затем по указателям "Лесная Гавань"</p>
+                    
+                    <p><strong>Общественным транспортом:</strong><br>
+                    Поезд до станции Сортавала, затем такси до базы (15 минут)</p>
+                    
+                    <div class="mt-4">
+                        <h5>Мы на карте</h5>
+                        <div style="height: 200px; background: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <p class="text-muted mb-0">Здесь будет карта</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Панель бронирований</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; background: #f8f9fa; }
+        .nav-custom { background: #2c3e50; padding: 10px; border-radius: 5px; margin-bottom: 20px; }
+        .nav-custom a { color: white; text-decoration: none; margin-right: 20px; }
+        .stat-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .stat-number { 
+            font-size: 36px; 
+            font-weight: bold; 
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        .badge-pending { background: #ffc107; }
+        .badge-confirmed { background: #28a745; }
+        .badge-cancelled { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Навигация -->
+        <div class="nav-custom">
+            <a href="/admin/">🏠 Главная админки</a>
+            <a href="/admin/rooms/booking/">📋 Все бронирования</a>
+            <a href="/admin/rooms/booking/?status__exact=pending">⏳ Ожидают ({{ stats.pending }})</a>
+            <a href="/admin/rooms/room/">🏠 Номера</a>
+            <a href="/admin/rooms/roomtype/">🏨 Типы номеров</a>
+            <a href="/admin/rooms/review/">💬 Отзывы</a>
+        </div>
+        
+        <h1 class="mb-4">📊 Панель управления бронированиями</h1>
+        
+        <!-- Статистика -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h5>Ожидают подтверждения</h5>
+                    <div class="stat-number">{{ stats.pending }}</div>
+                    <a href="/admin/rooms/booking/?status__exact=pending" class="btn btn-warning btn-sm">
+                        Посмотреть
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h5>Подтверждены</h5>
+                    <div class="stat-number">{{ stats.confirmed }}</div>
+                    <a href="/admin/rooms/booking/?status__exact=confirmed" class="btn btn-success btn-sm">
+                        Посмотреть
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h5>Заселения сегодня</h5>
+                    <div class="stat-number">{{ stats.today_checkin }}</div>
+                    <a href="/admin/rooms/booking/?check_in_date__exact={{ today|date:'Y-m-d' }}" class="btn btn-info btn-sm">
+                        Детали
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <h5>Свободных номеров</h5>
+                    <div class="stat-number">{{ stats.available_rooms }}/{{ stats.total_rooms }}</div>
+                    <a href="/admin/rooms/room/" class="btn btn-primary btn-sm">
+                        Управление
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Последние бронирования -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Последние бронирования</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Номер</th>
+                                <th>Даты</th>
+                                <th>Стоимость</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                            <tr>
+                                <td><strong>#{{ booking.id }}</strong></td>
+                                <td>{{ booking.user.username }}</td>
+                                <td>{{ booking.room.room_number }}</td>
+                                <td>
+                                    <small>{{ booking.check_in_date }}</small><br>
+                                    <small>{{ booking.check_out_date }}</small>
+                                </td>
+                                <td>{{ booking.total_price }} руб.</td>
+                                <td>
+                                    {% if booking.status == 'pending' %}
+                                    <span class="badge badge-pending">Ожидает</span>
+                                    {% elif booking.status == 'confirmed' %}
+                                    <span class="badge badge-confirmed">Подтверждено</span>
+                                    {% else %}
+                                    <span class="badge badge-cancelled">Отменено</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/admin/rooms/booking/{{ booking.id }}/change/" class="btn btn-sm btn-outline-primary">
+                                        Изменить
+                                    </a>
+                                    {% if booking.status == 'pending' %}
+                                    <a href="{% url 'confirm_booking' booking.id %}" class="btn btn-sm btn-success">
+                                        Подтвердить
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Уведомление об отзывах -->
+        {% if stats.pending_reviews > 0 %}
+        <div class="alert alert-warning mt-4">
+            <h5>📝 Внимание!</h5>
+            <p>Есть {{ stats.pending_reviews }} отзывов на модерации.</p>
+            <a href="/admin/rooms/review/?is_approved__exact=0" class="btn btn-warning">
+                Перейти к модерации отзывов
+            </a>
+        </div>
+        {% endif %}
+        
+        <!-- Быстрые ссылки -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5>Быстрые действия</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <a href="/admin/rooms/booking/add/" class="btn btn-outline-primary w-100 mb-2">
+                            ➕ Добавить бронирование
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/admin/rooms/room/add/" class="btn btn-outline-primary w-100 mb-2">
+                            ➕ Добавить номер
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="/admin/rooms/roomtype/add/" class="btn btn-outline-primary w-100 mb-2">
+                            ➕ Добавить тип номера
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

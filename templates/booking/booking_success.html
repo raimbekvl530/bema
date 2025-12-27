@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Бронирование подтверждено - Туристическая база{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card text-center border-success">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0"><i class="bi bi-check-circle"></i> Бронирование успешно создано!</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <i class="bi bi-calendar-check text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h4 class="card-title">Номер бронирования: #{{ booking.id }}</h4>
+                    
+                    <div class="card mt-4">
+                        <div class="card-body text-start">
+                            <h5>Детали бронирования:</h5>
+                            <p><strong>Номер:</strong> {{ booking.room.room_number }} ({{ booking.room_type.name }})</p>
+                            <p><strong>Даты:</strong> {{ booking.check_in_date }} - {{ booking.check_out_date }}</p>
+                            <p><strong>Гостей:</strong> {{ booking.guests }}</p>
+                            <p><strong>Ночей:</strong> {{ booking.nights }}</p>
+                            <p><strong>Общая стоимость:</strong> {{ booking.total_price }} руб.</p>
+                            <p><strong>Статус:</strong> <span class="badge bg-warning">Ожидает подтверждения</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h6><i class="bi bi-info-circle"></i> Что дальше?</h6>
+                        <p class="mb-0">Наш менеджер свяжется с вами в течение 24 часов для подтверждения бронирования.</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'my_bookings' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-list"></i> Мои бронирования
+                        </a>
+                        <a href="{% url 'room_list' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-house-door"></i> На главную
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
