@@ -19,7 +19,7 @@
                 <img src="{{ room.room_type.image.url }}" class="card-img-top" alt="{{ room.room_type.name }}" style="height: 400px; object-fit: cover;">
                 <div class="card-body">
                     <h1 class="card-title">Номер {{ room.room_number }}</h1>
-                    <h3 class="text-primary">{{ room.room_type.price_per_night }} руб./ночь</h3>
+                    <h3 class="text-primary">{{ room.room_type.price_per_night }} сом./ночь</h3>
                     
                     <div class="mt-4">
                         <h5>Описание</h5>
@@ -120,7 +120,7 @@
                                 <div class="alert alert-success">
                                     <i class="bi bi-check-circle"></i> Номер доступен
                                     <div class="mt-2">
-                                        <strong>Итого: {{ total_price }} руб.</strong>
+                                        <strong>Итого: {{ total_price }} сом.</strong>
                                     </div>
                                 </div>
                             {% else %}

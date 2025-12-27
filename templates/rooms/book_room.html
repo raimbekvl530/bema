@@ -32,7 +32,7 @@
                                         <p class="mb-1"><strong>Тип:</strong> {{ room.room_type.name }}</p>
                                         <p class="mb-1"><strong>Этаж:</strong> {{ room.floor }}</p>
                                         <p class="mb-1"><strong>Вместимость:</strong> {{ room.room_type.capacity }} чел.</p>
-                                        <p class="mb-0"><strong>Цена за ночь:</strong> {{ room.room_type.price_per_night }} руб.</p>
+                                        <p class="mb-0"><strong>Цена за ночь:</strong> {{ room.room_type.price_per_night }} сом.</p>
                                     </div>
                                 </div>
                             </div>
@@ -54,7 +54,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" name="breakfast" id="breakfast" value="1">
                                     <label class="form-check-label" for="breakfast">
-                                        Завтрак (+500 руб./чел.)
+                                        Завтрак (+500 сом./чел.)
                                     </label>
                                 </div>
                             </div>
@@ -62,7 +62,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" name="transfer" id="transfer" value="1">
                                     <label class="form-check-label" for="transfer">
-                                        Трансфер (+1000 руб.)
+                                        Трансфер (+1000 сом.)
                                     </label>
                                 </div>
                             </div>
@@ -95,15 +95,15 @@
                     <table class="table">
                         <tr>
                             <td>Номер "{{ room.room_type.name }}"</td>
-                            <td class="text-end">{{ base_price }} руб.</td>
+                            <td class="text-end">{{ base_price }} сом.</td>
                         </tr>
                         <tr>
                             <td>Доп. услуги:</td>
-                            <td class="text-end">0 руб.</td>
+                            <td class="text-end">0 сом.</td>
                         </tr>
                         <tr class="table-active">
                             <th>Итого:</th>
-                            <th class="text-end">{{ base_price }} руб.</th>
+                            <th class="text-end">{{ base_price }} сом.</th>
                         </tr>
                     </table>
                 </div>
